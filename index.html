@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BreedTeck — breeding and genetics for livestock and crops</title>
+<meta name="description" content="Free, open breeding and genetics models for livestock and crops: selection response, crossbreeding, inbreeding, field-trial genetic parameters, G×E stability (AMMI, GGE), animal-model BLUP and genomic prediction. Runs in your browser.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%231f5f3f'/%3E%3Cpath d='M22 12c20 10 0 30 20 40M42 12c-20 10 0 30-20 40' stroke='%23f2c14e' stroke-width='4' fill='none' stroke-linecap='round'/%3E%3C/svg%3E">
+<style>
+:root{--bg:#f6f7f2;--panel:#fff;--ink:#1d2a22;--muted:#5d6b62;--line:#dfe5dc;--brand:#1f5f3f;--brand2:#2f8a5b;--gold:#c9952a;--soft:#eef4ee;--warn:#b5651d;--bad:#b3372e;--good:#2e7d32;
+ --r:12px;--shadow:0 1px 2px rgba(20,40,30,.06),0 4px 14px rgba(20,40,30,.05);font-synthesis:none}
+@media (prefers-color-scheme:dark){:root{--bg:#121715;--panel:#1a211d;--ink:#e6ece7;--muted:#9fb0a5;--line:#2c3631;--brand:#5fbf8a;--brand2:#7fd0a3;--gold:#e0b45a;--soft:#1f2a24;--shadow:none}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans Ethiopic","Nyala",Arial,sans-serif}
+a{color:var(--brand)} h1,h2,h3{line-height:1.25} h2{font-size:1.25rem;margin:.2rem 0 .6rem} h3{font-size:1.05rem;margin:1rem 0 .4rem}
+header{background:linear-gradient(120deg,#163f2b,#1f5f3f 55%,#2f7a50);color:#fff;padding:18px 20px 0}
+.hwrap{max-width:1200px;margin:0 auto}
+.brand{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.brand svg{width:46px;height:46px;flex:none}
+.brand h1{margin:0;font-size:1.65rem;letter-spacing:.2px}
+.brand .am{font-size:1rem;opacity:.9;font-weight:500}
+.tag{margin:6px 0 12px;opacity:.92;max-width:820px;font-size:.98rem}
+.hbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:space-between}
+.modes{display:flex;gap:4px}
+.modes button{background:transparent;border:0;color:#d9eadf;padding:11px 16px;border-radius:10px 10px 0 0;font:600 1rem inherit;font-family:inherit;cursor:pointer}
+.modes button[aria-selected=true]{background:var(--bg);color:var(--ink)}
+.lang{display:flex;gap:4px;margin-bottom:8px}
+.lang button{background:rgba(255,255,255,.12);color:#fff;border:1px solid rgba(255,255,255,.3);border-radius:20px;padding:4px 12px;cursor:pointer;font-family:inherit}
+.lang button[aria-pressed=true]{background:#fff;color:#1f5f3f;font-weight:700}
+main{max-width:1200px;margin:0 auto;padding:16px 20px 40px}
+.subtabs{display:flex;gap:6px;flex-wrap:wrap;margin:4px 0 14px}
+.subtabs button{border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:30px;padding:8px 14px;cursor:pointer;font:600 .95rem inherit;font-family:inherit}
+.subtabs button[aria-selected=true]{background:var(--brand);border-color:var(--brand);color:#fff}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:16px 18px;margin:0 0 14px;box-shadow:var(--shadow)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+label.f{display:flex;flex-direction:column;gap:4px;font-size:.9rem;color:var(--muted)}
+label.f>span.h{font-size:.8rem}
+input,select,textarea{font:inherit;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:8px 10px}
+input[type=range]{padding:0}
+textarea{width:100%;min-height:120px;font:13px/1.4 ui-monospace,Consolas,monospace}
+button.btn{background:var(--brand);color:#fff;border:0;border-radius:9px;padding:9px 16px;font:600 .95rem inherit;font-family:inherit;cursor:pointer}
+button.btn.ghost{background:transparent;color:var(--brand);border:1px solid var(--brand)}
+button.btn.small{padding:5px 10px;font-size:.85rem}
+button:disabled{opacity:.5;cursor:default}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end}
+.muted{color:var(--muted)} .small{font-size:.86rem}
+.big{font-size:2rem;font-weight:800;color:var(--brand);line-height:1.1}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px;margin:12px 0}
+.card{background:var(--soft);border-radius:10px;padding:12px 14px}
+.card .l{font-size:.85rem;color:var(--muted)}
+.say{background:var(--soft);border-left:4px solid var(--brand2);padding:10px 14px;border-radius:8px;margin:10px 0;font-size:1.02rem}
+.warnbox{background:#fff6e8;border-left:4px solid var(--warn);padding:10px 14px;border-radius:8px;margin:10px 0;color:#5a3a12}
+@media (prefers-color-scheme:dark){.warnbox{background:#2d2416;color:#f0d9b5}}
+.err{background:#fdecea;border-left:4px solid var(--bad);padding:10px 14px;border-radius:8px;color:#7a1f18;margin:10px 0}
+@media (prefers-color-scheme:dark){.err{background:#331b19;color:#f4c7c2}}
+.tw{overflow:auto;max-width:100%;border:1px solid var(--line);border-radius:10px;margin:8px 0}
+table{border-collapse:collapse;width:100%;font-size:.88rem}
+th,td{padding:6px 9px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}
+th{background:var(--soft);position:sticky;top:0;font-weight:650;cursor:default}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+tr:last-child td{border-bottom:0}
+.pill{display:inline-block;padding:1px 8px;border-radius:12px;font-size:.78rem;font-weight:650;background:var(--soft)}
+.pill.h{background:#d8efe0;color:#1d5a36}.pill.m{background:#fbefd5;color:#7a5410}.pill.l{background:#f3dedd;color:#7a231c}
+@media (prefers-color-scheme:dark){.pill.h{background:#1d3a2a;color:#a7e3bf}.pill.m{background:#3a2e14;color:#f0cf8a}.pill.l{background:#3a1c1a;color:#f2b2ab}}
+.figwrap{border:1px solid var(--line);border-radius:10px;padding:8px;background:#fff;margin:8px 0}
+.figwrap img{width:100%;height:auto;display:block}
+.figbtns{display:flex;gap:6px;margin-top:6px;flex-wrap:wrap}
+details>summary{cursor:pointer;color:var(--brand);font-weight:600}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:14px}@media(max-width:860px){.two{grid-template-columns:1fr}}
+.hidden{display:none!important}
+.drop{border:2px dashed var(--line);border-radius:10px;padding:10px;text-align:center;color:var(--muted);font-size:.9rem}
+.drop.on{border-color:var(--brand);background:var(--soft)}
+.sig{color:var(--bad);font-weight:700}
+footer{max-width:1200px;margin:0 auto;padding:10px 20px 40px;color:var(--muted);font-size:.88rem}
+footer .author{border-top:1px solid var(--line);padding-top:12px}
+.busy{position:fixed;inset:auto 16px 16px auto;background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;box-shadow:var(--shadow);z-index:9}
+kbd{font:12px ui-monospace,monospace;background:var(--soft);border:1px solid var(--line);border-radius:4px;padding:0 4px}
+</style>
+</head>
+<body>
+<header>
+ <div class="hwrap">
+  <div class="hbar">
+   <div class="brand">
+    <svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="30" fill="#f2c14e"/><path d="M22 10c22 10-2 32 20 44M42 10c-22 10 2 32-20 44" stroke="#1f5f3f" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M25 20h14M24 32h16M25 44h14" stroke="#1f5f3f" stroke-width="3" stroke-linecap="round"/></svg>
+    <div><h1>BreedTeck <span class="am">· የዘር ማሻሻያ መሣሪያ</span></h1></div>
+   </div>
+   <div class="lang" role="group" aria-label="Language"><button data-lang="en" aria-pressed="true">English</button><button data-lang="am" aria-pressed="false">አማርኛ</button></div>
+  </div>
+  <p class="tag" data-i="tagline">Free breeding and genetics models for livestock and crops: from a farmer's question to a researcher's analysis. Everything runs in your browser; your data never leaves your computer.</p>
+  <nav class="modes" role="tablist">
+   <button role="tab" aria-selected="true" data-mode="farmer" data-i="farmerMode">Farmer &amp; extension</button>
+   <button role="tab" aria-selected="false" data-mode="research" data-i="researchMode">Researcher</button>
+  </nav>
+ </div>
+</header>
+
+<main>
+ <!-- ================= FARMER MODE ================= -->
+ <section id="farmer">
+  <div class="subtabs" role="tablist">
+   <button aria-selected="true" data-sub="gain" data-i="tabGain">📈 How fast can I improve?</button>
+   <button aria-selected="false" data-sub="cross" data-i="tabCross">🐄 Crossbreeding planner</button>
+   <button aria-selected="false" data-sub="inb" data-i="tabInb">🧬 Inbreeding check</button>
+  </div>
+
+  <div id="f-gain" class="fsub">
+   <div class="panel">
+    <h2 data-i="gainTitle">How fast can my animals or crop improve by selection?</h2>
+    <p class="muted small" data-i="gainIntro">Keep the best animals or plants as parents. This calculator uses the breeder's equation to estimate how much the average improves each year.</p>
+    <div class="grid">
+     <label class="f"><span data-i="species">Species or crop</span>
+      <select id="g-species"></select></label>
+     <label class="f"><span data-i="traitName">Trait</span><input id="g-trait" value="Milk yield (litres per lactation)"></label>
+     <label class="f"><span data-i="avg">Current average</span><input id="g-mean" type="number" value="1500" step="any"></label>
+     <label class="f"><span data-i="sd">Typical spread (standard deviation)</span><input id="g-sd" type="number" value="450" step="any"><span class="h muted" data-i="sdHelp">About one sixth of the gap between the very worst and the very best.</span></label>
+     <label class="f"><span><span data-i="h2">Heritability (h²)</span>: <b id="g-h2v">0.25</b></span><input id="g-h2" type="range" min="0.02" max="0.8" step="0.01" value="0.25"><span class="h muted" data-i="h2Help">Low ≈0.05–0.10 (fertility, survival) · medium ≈0.2–0.4 (milk, growth, yield) · high ≈0.4–0.6 (body size, carcass).</span></label>
+     <label class="f"><span id="g-pm-l" data-i="pMale">% of males kept as parents</span><input id="g-pm" type="number" min="0.1" max="100" step="any" value="5"></label>
+     <label class="f"><span id="g-pf-l" data-i="pFemale">% of females kept as parents</span><input id="g-pf" type="number" min="0.1" max="100" step="any" value="80"></label>
+     <label class="f"><span data-i="genInt">Generation interval (years)</span><input id="g-L" type="number" min="0.2" step="any" value="5.5"><span class="h muted" data-i="genIntHelp">Average age of parents when their offspring are born.</span></label>
+     <label class="f"><span data-i="years">Years to look ahead</span><input id="g-years" type="number" min="1" max="50" value="10"></label>
+    </div>
+    <div id="g-out"></div>
+   </div>
+  </div>
+
+  <div id="f-cross" class="fsub hidden">
+   <div class="panel">
+    <h2 data-i="crossTitle">Crossbreeding planner</h2>
+    <p class="muted small" data-i="crossIntro">Crossing two breeds combines their average performance and adds heterosis (hybrid vigour). Enter the averages from your own area for the trait you care about.</p>
+    <div class="grid">
+     <label class="f"><span data-i="breedA">Breed A (e.g. local)</span><input id="c-a" value="Local"></label>
+     <label class="f"><span data-i="meanA">Average of breed A</span><input id="c-ma" type="number" step="any" value="500"></label>
+     <label class="f"><span data-i="breedB">Breed B (e.g. exotic)</span><input id="c-b" value="Exotic"></label>
+     <label class="f"><span data-i="meanB">Average of breed B</span><input id="c-mb" type="number" step="any" value="3000"></label>
+     <label class="f"><span data-i="het">Heterosis (% of the parents' average)</span><input id="c-h" type="number" step="any" value="10"><span class="h muted" data-i="hetHelp">Often higher for fertility and survival than for milk or growth. Use local study results when available.</span></label>
+     <label class="f"><span data-i="sireComp">Sire (father)</span><select id="c-s"></select></label>
+     <label class="f"><span data-i="damComp">Dam (mother)</span><select id="c-d"></select></label>
+    </div>
+    <div id="c-out"></div>
+   </div>
+  </div>
+
+  <div id="f-inb" class="fsub hidden">
+   <div class="two">
+    <div class="panel">
+     <h2 data-i="matingTitle">Is this mating safe?</h2>
+     <p class="muted small" data-i="matingIntro">Mating relatives makes offspring inbred: more weak, sick or dead young animals and lower production.</p>
+     <label class="f"><span data-i="relation">How are the father and mother related?</span><select id="i-rel"></select></label>
+     <div id="i-out"></div>
+    </div>
+    <div class="panel">
+     <h2 data-i="neTitle">How many breeding animals do I need?</h2>
+     <p class="muted small" data-i="neIntro">With few breeding males, inbreeding builds up every generation. FAO advises an effective population size of at least 50 (less than 1% new inbreeding per generation).</p>
+     <div class="grid">
+      <label class="f"><span data-i="nMale">Breeding males used</span><input id="i-nm" type="number" min="1" value="2"></label>
+      <label class="f"><span data-i="nFemale">Breeding females</span><input id="i-nf" type="number" min="1" value="60"></label>
+     </div>
+     <div id="i-ne"></div>
+    </div>
+   </div>
+  </div>
+ </section>
+
+ <!-- ================= RESEARCH MODE ================= -->
+ <section id="research" class="hidden">
+  <div class="subtabs" role="tablist">
+   <button aria-selected="true" data-sub="trial">🌾 Field trial (RCBD)</button>
+   <button aria-selected="false" data-sub="met">🗺️ Multi-environment G×E</button>
+   <button aria-selected="false" data-sub="blup">🐑 Breeding values (BLUP)</button>
+   <button aria-selected="false" data-sub="geno">🧬 Genomics (GBLUP, PCA)</button>
+   <button aria-selected="false" data-sub="about">📖 Methods</button>
+  </div>
+
+  <div id="r-trial" class="rsub">
+   <div class="panel">
+    <h2>Field trial: genetic variability, heritability, genetic advance and trait associations</h2>
+    <p class="muted small">Randomised complete block design, one location. One row per plot: genotype, replication (block) and one column per trait. Paste CSV, drop a file, or load the example.</p>
+    <div class="drop" data-for="t-csv">Drop a CSV or Excel-exported CSV file here, or <label style="color:var(--brand);cursor:pointer;text-decoration:underline">choose a file<input type="file" accept=".csv,.txt,.tsv" hidden></label></div>
+    <textarea id="t-csv" placeholder="genotype,rep,yield,height,tkw&#10;G1,1,3.2,95,41.2&#10;..."></textarea>
+    <div class="row" style="margin-top:8px">
+     <label class="f">Genotype column<select id="t-gen"></select></label>
+     <label class="f">Replication column<select id="t-rep"></select></label>
+     <label class="f">Variance basis<select id="t-basis"><option value="mean">Entry mean: σ²p = σ²g + σ²e/r</option><option value="plot">Plot: σ²p = σ²g + σ²e (Johnson et al. 1955)</option></select></label>
+     <label class="f">Selection intensity<select id="t-sel"><option value="5">5% (k = 2.063)</option><option value="10">10% (k = 1.755)</option><option value="1">1% (k = 2.665)</option></select></label>
+     <button class="btn ghost" id="t-ex">Load example</button>
+     <button class="btn" id="t-run">Analyse</button>
+    </div>
+   </div>
+   <div id="t-out"></div>
+  </div>
+
+  <div id="r-met" class="rsub hidden">
+   <div class="panel">
+    <h2>Multi-environment trials: G×E interaction and stability</h2>
+    <p class="muted small">One row per plot (genotype, environment, replication, trait) or one row per genotype × environment mean. Gives the combined ANOVA, AMMI, Eberhart &amp; Russell regression, Wricke's ecovalence, AMMI stability value (ASV), yield stability index (YSI) and GGE "which-won-where" biplot.</p>
+    <div class="drop" data-for="m-csv">Drop a CSV file here, or <label style="color:var(--brand);cursor:pointer;text-decoration:underline">choose a file<input type="file" accept=".csv,.txt,.tsv" hidden></label></div>
+    <textarea id="m-csv" placeholder="genotype,environment,rep,yield&#10;V1,Debre Markos 2024,1,3.1&#10;..."></textarea>
+    <div class="row" style="margin-top:8px">
+     <label class="f">Genotype<select id="m-gen"></select></label>
+     <label class="f">Environment<select id="m-env"></select></label>
+     <label class="f">Replication (optional)<select id="m-rep"></select></label>
+     <label class="f">Trait<select id="m-y"></select></label>
+     <button class="btn ghost" id="m-ex">Load example</button>
+     <button class="btn" id="m-run">Analyse</button>
+    </div>
+   </div>
+   <div id="m-out"></div>
+  </div>
+
+  <div id="r-blup" class="rsub hidden">
+   <div class="panel">
+    <h2>Estimated breeding values with the animal model (BLUP)</h2>
+    <p class="muted small">Pedigree (animal, sire, dam; 0 or blank = unknown) and performance records (animal, trait, fixed effects such as herd-year-season or sex). Solves Henderson's mixed-model equations with the inverse relationship matrix, including inbreeding.</p>
+    <div class="two">
+     <div><b>Pedigree</b>
+      <div class="drop" data-for="b-ped">Drop a pedigree CSV, or <label style="color:var(--brand);cursor:pointer;text-decoration:underline">choose a file<input type="file" accept=".csv,.txt,.tsv" hidden></label></div>
+      <textarea id="b-ped" placeholder="animal,sire,dam&#10;A10,A1,A3&#10;..."></textarea></div>
+     <div><b>Records</b>
+      <div class="drop" data-for="b-rec">Drop a records CSV, or <label style="color:var(--brand);cursor:pointer;text-decoration:underline">choose a file<input type="file" accept=".csv,.txt,.tsv" hidden></label></div>
+      <textarea id="b-rec" placeholder="animal,sex,hys,weaning_weight&#10;A10,M,2024-1,92&#10;..."></textarea></div>
+    </div>
+    <div class="row" style="margin-top:8px">
+     <label class="f">Animal column (records)<select id="b-id"></select></label>
+     <label class="f">Trait<select id="b-y"></select></label>
+     <label class="f">Fixed effects<select id="b-fix" multiple size="3" style="min-width:160px"></select></label>
+     <label class="f">Heritability h²<input id="b-h2" type="number" min="0.01" max="0.99" step="0.01" value="0.30" style="width:110px"></label>
+     <button class="btn ghost" id="b-ex">Load example</button>
+     <button class="btn" id="b-run">Estimate breeding values</button>
+     <button class="btn ghost" id="b-inb">Inbreeding only</button>
+    </div>
+   </div>
+   <div id="b-out"></div>
+  </div>
+
+  <div id="r-geno" class="rsub hidden">
+   <div class="panel">
+    <h2>Genomics: relationships, population structure and genomic breeding values (GBLUP)</h2>
+    <p class="muted small">Genotypes: one row per animal or line, first column the ID, then one column per SNP coded 0/1/2 (copies of the alternative allele; blank or NA = missing). Phenotypes (optional): ID, trait and an optional group column for colouring the PCA plot. Up to about 2,000 individuals and 50,000 SNPs in a modern browser.</p>
+    <div class="two">
+     <div><b>Genotypes (0/1/2)</b>
+      <div class="drop" data-for="n-geno">Drop a genotype CSV, or <label style="color:var(--brand);cursor:pointer;text-decoration:underline">choose a file<input type="file" accept=".csv,.txt,.tsv" hidden></label></div>
+      <textarea id="n-geno" placeholder="id,snp1,snp2,snp3,...&#10;A1,0,1,2,..."></textarea></div>
+     <div><b>Phenotypes and groups (optional)</b>
+      <div class="drop" data-for="n-phen">Drop a phenotype CSV, or <label style="color:var(--brand);cursor:pointer;text-decoration:underline">choose a file<input type="file" accept=".csv,.txt,.tsv" hidden></label></div>
+      <textarea id="n-phen" placeholder="id,breed,body_weight&#10;A1,Boran,312&#10;..."></textarea></div>
+    </div>
+    <div class="row" style="margin-top:8px">
+     <label class="f">Trait<select id="n-y"></select></label>
+     <label class="f">Group (colour)<select id="n-grp"></select></label>
+     <label class="f">Heritability h²<input id="n-h2" type="number" min="0.01" max="0.99" step="0.01" value="0.30" style="width:110px"></label>
+     <label class="f">Minimum MAF<input id="n-maf" type="number" min="0" max="0.5" step="0.01" value="0.01" style="width:100px"></label>
+     <label class="f">Minimum call rate<input id="n-call" type="number" min="0.5" max="1" step="0.01" value="0.90" style="width:100px"></label>
+     <button class="btn ghost" id="n-ex">Load example</button>
+     <button class="btn" id="n-run">Analyse</button>
+    </div>
+   </div>
+   <div id="n-out"></div>
+  </div>
+
+  <div id="r-about" class="rsub hidden">
+   <div class="panel" id="methods"></div>
+  </div>
+ </section>
+</main>
+
+<footer>
+ <div class="author">
+  <p><b>Author</b><br>
+  Mulusew Kassa Bitew, Postdoctoral Research Fellow, University of Molise, Italy · Department of Plant Science, College of Agriculture and Natural Resources, Debre Markos University, Ethiopia<br>
+  ORCID <a href="https://orcid.org/0000-0001-6223-0037" target="_blank" rel="noopener">0000-0001-6223-0037</a> · GitHub <a href="https://github.com/Muler-21" target="_blank" rel="noopener">@Muler-21</a> · Website <a href="https://muler-21.github.io" target="_blank" rel="noopener">muler-21.github.io</a><br>
+  Other apps: <a href="https://muler-21.github.io/Research-Integrity-Compass-/" target="_blank" rel="noopener">Research Integrity Compass</a> · <a href="https://muler-21.github.io/sebel-hakim/" target="_blank" rel="noopener">Sebel Hakim</a> · <a href="https://muler-21.github.io/genna-clash/" target="_blank" rel="noopener">Genna Clash</a> · <a href="https://muler-21.github.io/AMBKidsJoy/" target="_blank" rel="noopener">AMBKidsJoy</a><br>
+  © 2026 Mulusew Kassa Bitew. Released under the MIT licence. Results are estimates from statistical models; check them against local trials and expert advice before major decisions.</p>
+ </div>
+</footer>
+<div class="busy hidden" id="busy">Working…</div>
+<script src="engine.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

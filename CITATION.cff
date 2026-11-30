@@ -1,0 +1,33 @@
+cff-version: 1.2.0
+message: "If you use BreedTeck, please cite it as below."
+type: software
+title: "BreedTeck: breeding and genetics models for livestock and crops"
+abstract: >-
+  Free, open browser application for animal and plant breeding. Farmer and
+  extension mode (English and Amharic): response to selection, crossbreeding
+  planner, inbreeding and effective population size. Researcher mode: RCBD
+  genetic parameters (variance components, GCV, PCV, heritability, genetic
+  advance, correlations, path analysis, Smith-Hazel selection index),
+  multi-environment trials (combined ANOVA, AMMI, Eberhart-Russell, Wricke,
+  ASV, YSI, GGE biplot), animal-model BLUP with inbreeding, and genomics
+  (VanRaden G, PCA, GBLUP).
+authors:
+  - family-names: Bitew
+    given-names: Mulusew Kassa
+    orcid: "https://orcid.org/0000-0001-6223-0037"
+    affiliation: "University of Molise, Italy; Department of Plant Science, College of Agriculture and Natural Resources, Debre Markos University, Ethiopia"
+repository-code: "https://github.com/Muler-21/BreedTeck"
+url: "https://muler-21.github.io/BreedTeck/"
+license: MIT
+version: 1.0.0
+date-released: "2026-11-30"
+keywords:
+  - animal breeding
+  - plant breeding
+  - quantitative genetics
+  - BLUP
+  - GBLUP
+  - AMMI
+  - GGE biplot
+  - heritability
+  - Ethiopia
